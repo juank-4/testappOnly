@@ -99,26 +99,56 @@ private fun SaleHistoryItem(sale: SaleResponse) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text("Pedido #${sale.idVenta}", fontWeight = FontWeight.Bold)
-                Text(formatDate(sale.fechaVenta), style = MaterialTheme.typography.bodySmall)
+                // Fecha segura (puede ser null)
+                Text(
+                    text = formatDate(sale.fechaVenta),
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
             Spacer(modifier = Modifier.height(8.dp))
-            Text("Total: ${String.format("$%.2f", sale.totalVenta)}")
-            Text("Estado: ${sale.estadoVenta.nombre}")
+
+            // Usamos formato de moneda
+            Text("Total: ${formatCurrency(sale.totalVenta)}")
+
+            // Estado seguro
+            Text("Estado: ${sale.estadoVenta?.nombre ?: "Procesando"}")
+
             Spacer(modifier = Modifier.height(16.dp))
             Text("Artículos:", fontWeight = FontWeight.Medium)
-            sale.productosVenta.forEach {
-                Text("  - ${it.cantidad}x ${it.producto.name} (${it.talla.nombre}, ${it.color.nombre})")
+
+            // Iteración Segura: .orEmpty() evita crash si la lista es null
+            val productos = sale.productosVenta.orEmpty()
+
+            if (productos.isEmpty()) {
+                Text(" - Detalles no disponibles", style = MaterialTheme.typography.bodySmall)
+            } else {
+                productos.forEach { item ->
+                    // Extracción segura de datos anidados
+                    val nombreProd = item.producto.name
+                    val talla = item.talla?.nombre ?: "Estándar"
+                    val color = item.color?.nombre ?: "Único"
+
+                    Text("  - ${item.cantidad}x $nombreProd ($talla, $color)")
+                }
             }
         }
     }
 }
 
-private fun formatDate(dateString: String): String {
+// Función auxiliar para moneda
+private fun formatCurrency(amount: Double): String {
+    return java.text.NumberFormat.getCurrencyInstance().format(amount)
+}
+
+// Función auxiliar para fecha que acepta Nulos
+private fun formatDate(dateString: String?): String {
+    if (dateString.isNullOrBlank()) return "Fecha desconocida"
     return try {
+        // Ajusta el formato de entrada según cómo lo envíe tu Java (LocalDateTime suele enviar 'yyyy-MM-ddTHH:mm:ss')
         val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
-        val formatter = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        val formatter = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
         parser.parse(dateString)?.let { formatter.format(it) } ?: dateString
     } catch (e: Exception) {
-        dateString
+        dateString // Si falla el parseo, muestra el string original
     }
 }

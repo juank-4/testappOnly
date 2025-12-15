@@ -12,7 +12,6 @@ data class UserDto(
     @SerializedName("passwordHash")
     val pass: String,
 
-    // ¡CORREGIDO! Anotación añadida para leer el ID correctamente
     @SerializedName("idUsuario")
     val id: Int? = null
 )
