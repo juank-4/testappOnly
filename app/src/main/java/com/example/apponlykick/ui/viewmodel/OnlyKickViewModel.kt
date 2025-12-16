@@ -150,15 +150,15 @@ class OnlyKickViewModel(
             if (user != null) {
                 _uiState.update { it.copy(isLoading = true, errorMessage = null) }
                 try {
-                    val history = saleRepository.getSalesHistory(user.id.toInt())
+                    // CAMBIO: Pasamos user.email en vez de user.id
+                    val history = saleRepository.getSalesHistory(user.email)
                     _uiState.update { it.copy(salesHistory = history, isLoading = false) }
                 } catch (e: Exception) {
-                    _uiState.update { it.copy(isLoading = false, errorMessage = "Error al cargar el historial: ${e.message}") }
+                    _uiState.update { it.copy(isLoading = false, errorMessage = "Error: ${e.message}") }
                 }
             }
         }
     }
-
     fun resetCheckoutResult() {
         _uiState.update { it.copy(checkoutResult = null) }
     }

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.example.apponlykick.data.model.SaleResponse
 import com.example.apponlykick.ui.viewmodel.OnlyKickUiState
 import com.example.apponlykick.ui.viewmodel.OnlyKickViewModel
+import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -99,56 +100,53 @@ private fun SaleHistoryItem(sale: SaleResponse) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text("Pedido #${sale.idVenta}", fontWeight = FontWeight.Bold)
-                // Fecha segura (puede ser null)
                 Text(
-                    text = formatDate(sale.fechaVenta),
+                    text = formatDate(sale.fecha),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Usamos formato de moneda
-            Text("Total: ${formatCurrency(sale.totalVenta)}")
+            // Usamos el campo 'total' directamente
+            Text("Total: ${formatCurrency(sale.total)}")
 
-            // Estado seguro
-            Text("Estado: ${sale.estadoVenta?.nombre ?: "Procesando"}")
+            // El estado ahora es un String, lo mostramos directo
+            Text("Estado: ${sale.estado ?: "Procesando"}")
 
             Spacer(modifier = Modifier.height(16.dp))
             Text("Artículos:", fontWeight = FontWeight.Medium)
 
-            // Iteración Segura: .orEmpty() evita crash si la lista es null
-            val productos = sale.productosVenta.orEmpty()
+            // Accedemos a la lista 'items'
+            val productos = sale.items.orEmpty()
 
             if (productos.isEmpty()) {
                 Text(" - Detalles no disponibles", style = MaterialTheme.typography.bodySmall)
             } else {
                 productos.forEach { item ->
-                    // Extracción segura de datos anidados
-                    val nombreProd = item.producto.name
-                    val talla = item.talla?.nombre ?: "Estándar"
-                    val color = item.color?.nombre ?: "Único"
+                    // Datos planos (Strings y números)
+                    val nombre = item.nombreProducto
+                    val talla = item.talla ?: "N/A"
+                    val color = item.color ?: "N/A"
+                    val cantidad = item.cantidad
 
-                    Text("  - ${item.cantidad}x $nombreProd ($talla, $color)")
+                    Text("  - ${cantidad}x $nombre (Talla: $talla, Color: $color)")
                 }
             }
         }
     }
 }
 
-// Función auxiliar para moneda
 private fun formatCurrency(amount: Double): String {
-    return java.text.NumberFormat.getCurrencyInstance().format(amount)
+    return NumberFormat.getCurrencyInstance().format(amount)
 }
 
-// Función auxiliar para fecha que acepta Nulos
 private fun formatDate(dateString: String?): String {
     if (dateString.isNullOrBlank()) return "Fecha desconocida"
     return try {
-        // Ajusta el formato de entrada según cómo lo envíe tu Java (LocalDateTime suele enviar 'yyyy-MM-ddTHH:mm:ss')
         val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
         val formatter = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
         parser.parse(dateString)?.let { formatter.format(it) } ?: dateString
     } catch (e: Exception) {
-        dateString // Si falla el parseo, muestra el string original
+        dateString
     }
 }

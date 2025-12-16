@@ -24,6 +24,8 @@ interface ApiService {
     @POST("ventas")
     suspend fun createSale(@Body saleRequest: SaleRequest): Response<SaleResponse>
 
-    @GET("ventas/usuario/{id}")
-    suspend fun getSalesHistory(@Path("id") userId: Int): Response<List<SaleResponse>>
+    // CAMBIO: Usamos el endpoint general que devuelve CompraDTO (con productos e imágenes)
+    // En lugar de "ventas/usuario/{id}" usamos "ventas"
+    @GET("ventas")
+    suspend fun getAllSales(): Response<List<SaleResponse>>
 }

@@ -2,14 +2,15 @@ package com.example.apponlykick.data.model
 
 import com.google.gson.annotations.SerializedName
 
-// --- SOLICITUD DE VENTA (LO QUE ENVÍAS) ---
+// --- SOLICITUD DE VENTA (LO QUE ENVÍAS AL COMPRAR) ---
+// (Esta parte NO cambia, la necesitamos para crear ventas)
 
 data class SaleRequest(
     @SerializedName("usuario") val usuario: UserId,
     @SerializedName("totalVenta") val totalVenta: Double,
     @SerializedName("productosVenta") val productosVenta: List<SaleProductRequest>,
 
-    // IDs por defecto para simplificar la Beta (Asegúrate de que existan en tu BD con ID 1)
+    // IDs por defecto (Asegúrate de que existan en tu BD con ID 1)
     @SerializedName("direccion") val direccion: DireccionId = DireccionId(1),
     @SerializedName("metodoPago") val metodoPago: MetodoPagoId = MetodoPagoId(1),
     @SerializedName("metodoEnvio") val metodoEnvio: MetodoEnvioId = MetodoEnvioId(1),
@@ -19,8 +20,6 @@ data class SaleRequest(
 data class SaleProductRequest(
     @SerializedName("cantidad") val cantidad: Int,
     @SerializedName("precioUnitario") val precioUnitario: Double,
-
-    // CORREGIDO: Ahora usamos objetos Wrapper en lugar de Int directo
     @SerializedName("producto") val producto: ProductId,
     @SerializedName("talla") val talla: TallaId = TallaId(1),
     @SerializedName("color") val color: ColorId = ColorId(1)
@@ -37,24 +36,24 @@ data class ColorId(@SerializedName("idColor") val id: Int)
 
 
 // --- RESPUESTA DE VENTA (HISTORIAL) ---
+// (ESTA ES LA PARTE NUEVA QUE COINCIDE CON TU BACKEND)
 
 data class SaleResponse(
     @SerializedName("idVenta") val idVenta: Int,
-    @SerializedName("fechaVenta") val fechaVenta: String?,
-    @SerializedName("totalVenta") val totalVenta: Double,
-    @SerializedName("estadoVenta") val estadoVenta: EstadoVentaResponse?,
-    @SerializedName("productosVenta") val productosVenta: List<SaleProductResponse>?
+    @SerializedName("clienteEmail") val clienteEmail: String?,
+    @SerializedName("fecha") val fecha: String?,       // Coincide con CompraDTO.fecha
+    @SerializedName("total") val total: Double,        // Coincide con CompraDTO.total
+    @SerializedName("estado") val estado: String?,     // Coincide con CompraDTO.estado (String directo)
+    @SerializedName("items") val items: List<SaleItemResponse>? // Coincide con CompraDTO.items
 )
 
-data class SaleProductResponse(
-    @SerializedName("id_productos_venta") val id: Int,
+data class SaleItemResponse(
+    @SerializedName("nombreProducto") val nombreProducto: String,
+    @SerializedName("marca") val marca: String?,
+    @SerializedName("talla") val talla: String?,       // String directo (ej: "40")
+    @SerializedName("color") val color: String?,       // String directo (ej: "Negro")
     @SerializedName("cantidad") val cantidad: Int,
     @SerializedName("precioUnitario") val precioUnitario: Double,
-    @SerializedName("producto") val producto: Product,
-    @SerializedName("talla") val talla: TallaResponse?,
-    @SerializedName("color") val color: ColorResponse?
+    @SerializedName("subtotal") val subtotal: Double,
+    @SerializedName("urlImagen") val urlImagen: String?
 )
-
-data class EstadoVentaResponse(@SerializedName("nombre_estado") val nombre: String)
-data class TallaResponse(@SerializedName("valor_talla") val nombre: String)
-data class ColorResponse(@SerializedName("nombre_color") val nombre: String)
